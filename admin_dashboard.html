@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Complete Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Times New Roman', Times, serif; }
+        .card { border-radius: 12px; border: none; margin-bottom: 20px; }
+        .nav-tabs .nav-link { color: orangered; font-weight: 500; border: none; }
+        .nav-tabs .nav-link.active { color: orangered; border-bottom: 3px solid greenyellow; background: none; font-weight: bold; }
+        .table-profile-img { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; border: 2px solid #eee; }
+        .upload-box { background: #fff3cd; border: 1px dashed #ffeeba; padding: 10px; border-radius: 8px; margin-top: 10px; }
+    </style>
+</head>
+<body class="p-4">
+
+<div class="container shadow-sm bg-white p-4 rounded-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark">
+            <i class="bi bi-shield-lock-fill text-primary me-2"></i>Admin Control Panel
+        </h2>
+        <div class="d-flex gap-2">
+            <span class="badge bg-light text-dark border align-self-center p-2 px-3 rounded-pill">Admin: {{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm rounded-pill px-3">Logout</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <ul class="nav nav-tabs mb-4" id="adminTab" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#exams">Exams & Uploads</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#students">Student Registry & Profiles</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#results">Exam Results</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#announcements">Announcements</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="exams">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card p-3 border bg-light">
+                        <h6 class="fw-bold mb-3">Create New Exam</h6>
+                        <form action="/admin/create_exam" method="POST">
+                            <input type="text" name="title" class="form-control mb-2" placeholder="Exam Title" required>
+                            <input type="datetime-local" name="start_time" class="form-control mb-2" required>
+                            <input type="number" name="duration" class="form-control mb-3" placeholder="Duration (mins)" required>
+                            <button class="btn btn-primary w-100 fw-bold">Generate Exam Set</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    {% for exam in exams %}
+                    <div class="card p-3 border-start border-primary border-4 shadow-sm">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="fw-bold mb-0">{{ exam.title }}</h5>
+                                <small class="text-muted">{{ exam.duration }} mins | Starts: {{ exam.start_time.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-dark" data-bs-toggle="collapse" data-bs-target="#q{{exam.id}}">+ Add Q</button>
+                                <a href="/admin/delete_exam/{{ exam.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="upload-box mt-3">
+                            <form action="{{ url_for('upload_questions', exam_id=exam.id) }}" method="POST" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
+                                <span class="small fw-bold text-dark">CSV Upload:</span>
+                                <input type="file" name="file" accept=".csv" class="form-control form-control-sm" required>
+                                <button type="submit" class="btn btn-warning btn-sm fw-bold">Upload</button>
+                            </form>
+                        </div>
+
+                        <div class="collapse mt-3" id="q{{exam.id}}">
+                            <form action="/admin/add_question/{{exam.id}}" method="POST" class="p-3 bg-white border rounded">
+                                <input type="text" name="text" class="form-control mb-2" placeholder="Question Text" required>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6"><input type="text" name="a" class="form-control" placeholder="Opt A"></div>
+                                    <div class="col-6"><input type="text" name="b" class="form-control" placeholder="Opt B"></div>
+                                    <div class="col-6"><input type="text" name="c" class="form-control" placeholder="Opt C"></div>
+                                    <div class="col-6"><input type="text" name="d" class="form-control" placeholder="Opt D"></div>
+                                </div>
+                                <select name="correct" class="form-select mb-2"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+                                <button class="btn btn-success btn-sm w-100">Save Single Question</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="students">
+            <div class="card border shadow-sm">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Photo</th>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th class="text-center">Profile</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>
+                                <img src="{{ url_for('static', filename='profile_pics/' + student.profile_pic) }}" class="table-profile-img">
+                            </td>
+                            <td><code>{{ student.student_number }}</code></td>
+                            <td class="fw-bold">{{ student.name }}</td>
+                            <td>{{ student.email }}</td>
+                            <td class="text-center">
+                                <a href="{{ url_for('view_student_profile', student_id=student.id) }}" class="btn btn-sm btn-info text-white rounded-pill px-3">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                <a href="/admin/delete_student/{{ student.id }}" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Delete Student?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="results">
+            <div class="card shadow-sm border">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Exam</th>
+                            <th>Score</th>
+                            <th>Reset</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td>{{ r.student.name }}</td>
+                            <td>{{ r.exam_rel.title }}</td>
+                            <td><span class="badge bg-primary">{{ r.score }} / {{ r.total }}</span></td>
+                            <td>
+                                <a href="{{ url_for('reset_attempt', result_id=r.id) }}" class="btn btn-sm btn-warning rounded-pill" onclick="return confirm('Reset?')">Reset</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="announcements">
+            <div class="row">
+                <div class="col-md-5">
+                    <form action="/admin/post_announcement" method="POST" class="card p-3 bg-light">
+                        <textarea name="message" class="form-control mb-3" rows="3" placeholder="New announcement..." required></textarea>
+                        <button class="btn btn-dark w-100 fw-bold">Post Announcement</button>
+                    </form>
+                </div>
+                <div class="col-md-7">
+                    {% for ann in announcements %}
+                    <div class="card p-3 shadow-sm border-0 bg-white mb-2">
+                        <small class="text-muted">{{ ann.date.strftime('%b %d, %H:%M') }}</small>
+                        <p class="mb-0">{{ ann.message }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

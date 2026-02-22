@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<style>
+body{text-align:center;font-family:Arial;background:#222;color:white}
+</style>
+<body>
+<h2>Exam starts in</h2>
+<h1 id="timer"></h1>
+<script>
+let t={{ seconds }};
+setInterval(()=>{
+document.getElementById("timer").innerText=
+Math.floor(t/60)+":"+("0"+t%60).slice(-2);
+if(t<=0)location.reload();
+t--;
+},1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<style>
+body{font-family:Arial;background:#f9f9f9;padding:40px}
+.card{background:white;padding:20px}
+</style>
+<body>
+<div class="card">
+<h3>Question {{ index }} of {{ total }}</h3>
+<p>{{ question.q }}</p>
+<form method="POST" action="/save">
+{% for o in question.options %}
+<label><input type="radio" name="option" value="{{ o }}" required> {{ o }}</label><br>
+{% endfor %}
+<br><button>Next</button>
+</form>
+<p>Time left: <span id="t"></span></p>
+</div>
+<script>
+let t={{ remaining }};
+setInterval(()=>{
+document.getElementById("t").innerText=
+Math.floor(t/60)+":"+("0"+t%60).slice(-2);
+if(t<=0)location="/result";
+t--;
+},1000);
+</script>
+</body>
+</html>

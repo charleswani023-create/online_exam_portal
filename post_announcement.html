@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Post Announcement</h2>
+
+<form method="POST" class="w-50">
+<textarea name="message" class="form-control mb-2" placeholder="Write announcement..." required></textarea>
+<button class="btn btn-success">Post</button>
+</form>
+
+{% endblock %}

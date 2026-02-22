@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | ExamPortal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#0d6efd">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register("{{ url_for('static', filename='sw.js') }}");
+  }
+</script>
+    <style>
+        :root { --primary-color: #fdd10d; --accent-color: #ff6347; }
+        body { background-color: #f4f7f6; font-family: 'Inter', sans-serif; }
+        
+        .navbar { background: #212529 !important; border-bottom: 3px solid var(--primary-color); }
+        
+        /* Profile Header */
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        /* Exam Cards */
+        .exam-card {
+            border: none;
+            border-radius: 15px;
+            background: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .exam-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        .live-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Announcement Section */
+        .announcement-container {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .announcement-post {
+            border-left: 4px solid var(--primary-color);
+            background: #f8f9fa;
+            border-radius: 0 15px 15px 0;
+        }
+
+        /* Results Styling */
+        .result-row { background: white; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #198754; }
+        
+        .reply-bubble {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 18px;
+            padding: 8px 15px;
+            display: inline-block;
+            font-size: 0.85rem;
+        }
+        .avatar {
+            width: 28px; height: 28px; background: var(--primary-color);
+            color: white; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-weight: bold; font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark shadow mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#"><i class="bi bi-mortarboard-fill me-2"></i>ExamPortal</a>
+        <div class="d-flex align-items-center">
+            <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm rounded-pill px-3">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    
+    <div class="card profile-header p-4 mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap">
+            <div class="d-flex align-items-center">
+                <div class="position-relative">
+                    <img src="{{ url_for('static', filename='profile_pics/' + current_user.profile_pic) }}" 
+                         class="rounded-circle border border-3 border-light shadow-sm" 
+                         style="width: 80px; height: 80px; object-fit: cover;">
+                </div>
+                <div class="ms-3">
+                    <h3 class="fw-bold mb-0 text-dark">{{ current_user.name }}</h3>
+                    <p class="text-muted mb-0 small"><i class="bi bi-person-badge"></i> ID: {{ current_user.student_number }}</p>
+                </div>
+            </div>
+            <div>
+                <a href="{{ url_for('edit_profile') }}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                    <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0" style="color: var(--accent-color);">Available Examinations</h4>
+        <span class="badge bg-dark rounded-pill p-2" id="real-time"></span>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for exam in exams %}
+        <div class="col-md-4">
+            <div class="card exam-card shadow-sm h-100">
+                {% if now >= exam.start_time %}
+                    <span class="live-status bg-success text-white fw-bold"><i class="bi bi-broadcast"></i> LIVE</span>
+                {% endif %}
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-3">{{ exam.title }}</h5>
+                    <div class="mb-4 text-muted small">
+                        <div class="mb-1"><i class="bi bi-clock-history me-2"></i><strong>Duration:</strong> {{ exam.duration }} mins</div>
+                        <div><i class="bi bi-calendar-event me-2"></i><strong>Date:</strong> {{ exam.start_time.strftime('%b %d, %H:%M') }}</div>
+                    </div>
+                    
+                    {% if now >= exam.start_time %}
+                        <a href="{{ url_for('take_exam', exam_id=exam.id) }}" class="btn btn-primary w-100 rounded-pill fw-bold">Join Exam</a>
+                    {% else %}
+                        <div class="countdown-container" data-start="{{ exam.start_time.isoformat() }}">
+                            <button class="btn btn-secondary w-100 rounded-pill disabled mb-2" disabled>Locked</button>
+                            <p class="text-center text-danger small mb-0 fw-bold timer-clock">--:--:--</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="announcement-container h-100">
+                <h4 class="fw-bold mb-4"><i class="bi bi-megaphone-fill me-2 text-warning"></i>Updates</h4>
+                {% for ann in announcements %}
+                <div class="announcement-post p-3 mb-4 shadow-sm">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">Notice</span>
+                        <small class="text-muted">{{ ann.date.strftime('%H:%M') }}</small>
+                    </div>
+                    <p class="mb-3 fw-medium text-dark">{{ ann.message }}</p>
+                    
+                    <div class="replies ms-3 border-start ps-3 mb-2">
+                        {% for reply in ann.replies %}
+                        <div class="d-flex align-items-start mb-2">
+                            <div class="avatar me-2">{{ reply.student.name[0] }}</div>
+                            <div class="reply-bubble shadow-sm">{{ reply.content }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <form action="{{ url_for('reply_announcement', ann_id=ann.id) }}" method="POST">
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="content" class="form-control rounded-pill-start border-0 bg-light" placeholder="Reply..." required>
+                            <button class="btn btn-primary rounded-pill-end" type="submit"><i class="bi bi-send"></i></button>
+                        </div>
+                    </form>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-5">No recent updates.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-5 mb-4">
+            <div class="announcement-container h-100">
+                <h4 class="fw-bold mb-4"><i class="bi bi-trophy-fill me-2 text-primary"></i>My Results</h4>
+                {% if results %}
+                    {% for res in results %}
+                    <div class="result-row p-3 shadow-sm d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ res.exam_rel.title }}</div>
+                            <small class="text-muted">Score: {{ res.score }}/{{ res.total }}</small>
+                        </div>
+                        <a href="{{ url_for('view_result', result_id=res.id) }}" class="btn btn-sm btn-outline-success rounded-pill">Review</a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-4">No results found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('real-time').innerText = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+
+    function updateCountdowns() {
+        const now = new Date().getTime();
+        document.querySelectorAll('.countdown-container').forEach(container => {
+            const startTime = new Date(container.dataset.start).getTime();
+            const diff = startTime - now;
+            if (diff <= 0) { location.reload(); }
+            else {
+                const h = Math.floor(diff / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                container.querySelector('.timer-clock').innerText = `Unlocks in: ${h}h ${m}m ${s}s`;
+            }
+        });
+    }
+    setInterval(updateCountdowns, 1000);
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

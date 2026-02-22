@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Online Exam</title>
+    <style>
+        body { font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f0f4f8; margin:0; }
+        .container { max-width:600px; margin:50px auto; background:#fff; padding:30px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.2); text-align:center; }
+        h2 { color:#333; margin-bottom:20px; }
+        a { display:inline-block; margin:15px; padding:12px 25px; text-decoration:none; color:#fff; background:#007bff; border-radius:5px; font-weight:bold; }
+        a:hover { background:#0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ session['user'] }}</h2>
+        <a href="/exam">Start Exam</a>
+        <a href="/result">View Last Result</a>
+        <a href="/logout" style="background:#dc3545;">Logout</a>
+    </div>
+</body>
+</html>

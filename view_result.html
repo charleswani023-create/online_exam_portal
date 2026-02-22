@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Results | {{ result.exam_rel.title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Inter', sans-serif; }
+        .result-header {
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        .score-box {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid rgba(255,255,255,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        .question-card {
+            border-radius: 12px;
+            border-left: 5px solid #dee2e6;
+            transition: transform 0.2s;
+        }
+        .correct { border-left-color: #198754 !important; background-color: #f8fff9; }
+        .incorrect { border-left-color: #dc3545 !important; background-color: #fff8f8; }
+        .badge-answer { font-size: 0.85rem; padding: 0.5em 0.8em; }
+    </style>
+</head>
+<body class="py-5">
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 20px;">
+                <div class="result-header p-5 text-center">
+                    <div class="score-box mb-3">
+                        <h2 class="fw-bold mb-0">{{ result.score }}</h2>
+                        <small>out of {{ result.total }}</small>
+                    </div>
+                    <h1 class="display-6 fw-bold mb-1">{{ percentage|round(1) }}%</h1>
+                    <p class="lead opacity-75">{{ result.exam_rel.title }}</p>
+                    
+                    {% if percentage >= 50 %}
+                        <span class="badge bg-success rounded-pill px-4 py-2 mt-2">
+                            <i class="bi bi-check-circle-fill me-2"></i>PASSED
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger rounded-pill px-4 py-2 mt-2">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>FAILED
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <div class="card-body p-4 text-center">
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary rounded-pill px-4">
+                            <i class="bi bi-house-door me-2"></i>Dashboard
+                        </a>
+                        <button class="btn btn-outline-secondary rounded-pill px-4" onclick="window.print()">
+                            <i class="bi bi-printer me-2"></i>Print Result
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-journal-text me-2"></i>Question Review</h4>
+            
+            
+            
+            {% for ans in result.answers %}
+            <div class="card question-card mb-3 shadow-sm {% if ans.is_correct %}correct{% else %}incorrect{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="fw-bold mb-0">Question {{ loop.index }}</h6>
+                        {% if ans.is_correct %}
+                            <span class="text-success fw-bold small"><i class="bi bi-check-lg"></i> Correct</span>
+                        {% else %}
+                            <span class="text-danger fw-bold small"><i class="bi bi-x-lg"></i> Incorrect</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="mb-3 text-dark">{{ ans.question.text }}</p>
+                    
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="p-2 rounded border {% if ans.is_correct %}bg-success-subtle border-success{% else %}bg-danger-subtle border-danger{% endif %}">
+                                <small class="d-block text-muted">Your Choice:</small>
+                                <strong>{{ ans.chosen_option or 'No Answer' }}</strong>
+                            </div>
+                        </div>
+                        {% if not ans.is_correct %}
+                        <div class="col-md-6">
+                            <div class="p-2 rounded border bg-light">
+                                <small class="d-block text-muted">Correct Answer:</small>
+                                <strong class="text-success">{{ ans.question.correct_answer }}</strong>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="text-center mt-5 mb-5 text-muted">
+                <small>End of Result Report for {{ current_user.name }} ({{ current_user.student_number }})</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
